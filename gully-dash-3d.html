@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Gully Dash 3D</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10182b;color:#fff;font-family:system-ui,Arial;overflow:hidden}
+#game{display:block;width:100vw;height:100dvh;touch-action:none}
+#top{position:fixed;top:10px;left:10px;right:10px;display:flex;gap:8px;justify-content:space-between;pointer-events:none}
+.pill{background:#17243bdc;border:1px solid #60718c;border-radius:14px;padding:8px 12px;font-weight:800;font-size:14px}
+#msg{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(88vw,420px);text-align:center;background:#111a2be8;border:1px solid #64748b;border-radius:20px;padding:20px;box-shadow:0 15px 50px #0008}
+h1{color:#ffd166;margin:0 0 5px;font-size:32px}p{color:#d8e4f5;margin:6px 0 14px}
+button{border:0;border-radius:14px;padding:12px 18px;font-size:17px;font-weight:900;background:#ffd166;color:#172033}
+#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 22px;pointer-events:none}
+#controls button{pointer-events:auto;width:72px;height:58px;font-size:25px;background:#17243bdc;color:#fff;border:1px solid #9fb0c8}
+.small{font-size:12px;color:#b8c7df}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="top"><div class="pill">⭐ Score: <span id="score">0</span></div><div class="pill">🥟 Samosas: <span id="snacks">0</span></div><div class="pill">❤️ Lives: <span id="lives">3</span></div></div>
+<div id="msg"><h1>🥟 GULLY DASH 3D</h1><p>Run through the village, collect samosas and dodge tractors!</p><button id="start">START GAME</button><p class="small">Tap left/right or use arrow keys. Works best in landscape or portrait.</p></div>
+<div id="controls"><button id="left">⬅</button><button id="right">➡</button></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const canvas=document.querySelector('#game');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x87d8ed); scene.fog=new THREE.Fog(0x87d8ed,25,90);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);
+camera.position.set(0,7,12); camera.lookAt(0,1,-5);
+scene.add(new THREE.HemisphereLight(0xffffff,0x55704b,2));
+const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-5,12,8);sun.castShadow=true;scene.add(sun);
+const mat=(color,roughness=.85)=>new THREE.MeshStandardMaterial({color,roughness});
+const roadMat=mat(0x555d68),grassMat=mat(0x63b96b),lineMat=mat(0xf7e8aa),skinMat=mat(0xd99b72);
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
+const road=box(9,.2,120,roadMat,0,-.15,-35);
+const ground=box(100,.25,130,grassMat,0,-.35,-35);
+for(let x of [-1.5,1.5])for(let z=-90;z<20;z+=7)box(.09,.025,3,lineMat,x,-.035,z);
+const lanes=[-2.5,0,2.5];let lane=1,score=0,snacks=0,lives=3,active=false,clock=0,spawnAt=0,things=[];
+const rider=new THREE.Group();scene.add(rider);
+const bike= new THREE.Group();rider.add(bike);
+const wheelMat=mat(0x202733),red=mat(0xe34c4c),black=mat(0x26354d),gold=mat(0xffc44d);
+for(let x of [-.55,.55]){let wheel=new THREE.Mesh(new THREE.TorusGeometry(.28,.09,8,18),wheelMat);wheel.rotation.y=Math.PI/2;wheel.position.set(x,.32,0);bike.add(wheel)}
+const body=new THREE.Mesh(new THREE.BoxGeometry(1.25,.25,.55),red);body.position.y=.68;body.castShadow=true;bike.add(body);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.28,16,12),skinMat);head.position.set(0,1.38,-.05);head.castShadow=true;bike.add(head);
+const torso=new THREE.Mesh(new THREE.BoxGeometry(.55,.58,.38),mat(0x2875d0));torso.position.set(0,1.02,0);bike.add(torso);
+const helmet=new THREE.Mesh(new THREE.SphereGeometry(.31,16,12,0,Math.PI*2,0,Math.PI/2),gold);helmet.position.set(0,1.55,-.04);bike.add(helmet);
+rider.position.set(0,0,5);
+function village(x,z){
+ const g=new THREE.Group();scene.add(g);
+ const wall=mat(Math.random()>.5?0xd9a15e:0xe6c58a),roof=mat(0xa94d36);
+ const house=new THREE.Mesh(new THREE.BoxGeometry(3,2.2,2.8),wall);house.position.y=1;g.add(house);
+ const r=new THREE.Mesh(new THREE.ConeGeometry(2.25,1.2,4),roof);r.position.y=2.7;r.rotation.y=Math.PI/4;g.add(r);
+ const door=new THREE.Mesh(new THREE.BoxGeometry(.65,1.2,.08),mat(0x71452f));door.position.set(0,.6,1.45);g.add(door);
+ g.position.set(x,0,z);return g;
+}
+let scenery=[];for(let z=-90;z<18;z+=15){scenery.push(village(-8,z),village(8,z-7))}
+function makeSnack(x,z){
+ const g=new THREE.Group();const m=mat(0xe6a52c);
+ const s=new THREE.Mesh(new THREE.SphereGeometry(.48,10,8),m);s.scale.set(1,.7,.45);s.rotation.z=.55;g.add(s);
+ const tip=new THREE.Mesh(new THREE.ConeGeometry(.27,.35,8),mat(0xffd66d));tip.position.set(.32,.05,0);tip.rotation.z=-1;g.add(tip);
+ g.position.set(x,.8,z);scene.add(g);return {mesh:g,type:'snack',hit:false};
+}
+function makeTractor(x,z){
+ const g=new THREE.Group(),green=mat(0x29934d),tire=mat(0x20252b),glass=mat(0x8bd7e8);
+ const base=new THREE.Mesh(new THREE.BoxGeometry(1.8,.65,1.4),green);base.position.y=.8;g.add(base);
+ const hood=new THREE.Mesh(new THREE.BoxGeometry(1.3,.45,1.25),mat(0x3eb65d));hood.position.set(0,1.25,-.55);g.add(hood);
+ const cab=new THREE.Mesh(new THREE.BoxGeometry(.85,.95,1),green);cab.position.set(0,1.55,.35);g.add(cab);
+ const window1=new THREE.Mesh(new THREE.BoxGeometry(.88,.55,.04),glass);window1.position.set(0,1.65,-.17);g.add(window1);
+ for(let x of [-.82,.82])for(let z2 of [-.48,.52]){const w=new THREE.Mesh(new THREE.CylinderGeometry(z2<0?.42:.29,z2<0?.42:.29,.22,16),tire);w.rotation.z=Math.PI/2;w.position.set(x,z2<0?.45:.35,z2);g.add(w)}
+ g.position.set(x,0,z);scene.add(g);return {mesh:g,type:'tractor',hit:false};
+}
+function spawn(){let l=Math.floor(Math.random()*3);things.push(Math.random()<.62?makeSnack(lanes[l],-48):makeTractor(lanes[l],-48))}
+function hud(){document.querySelector('#score').textContent=score;document.querySelector('#snacks').textContent=snacks;document.querySelector('#lives').textContent=lives}
+function reset(){for(const t of things)scene.remove(t.mesh);things=[];lane=1;score=0;snacks=0;lives=3;clock=0;spawnAt=0;rider.position.x=0;active=true;document.querySelector('#msg').style.display='none';hud()}
+function move(d){if(active)lane=Math.max(0,Math.min(2,lane+d))}
+document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1);document.querySelector('#start').onclick=reset;
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='Enter'&&!active)reset()});
+let pointerX=null;canvas.addEventListener('pointerdown',e=>{pointerX=e.clientX});canvas.addEventListener('pointerup',e=>{if(pointerX!==null){move(e.clientX<pointerX?-1:1);pointerX=null}});
+function finish(){active=false;const m=document.querySelector('#msg');m.style.display='block';m.innerHTML=`<h1>GAME OVER!</h1><p>Your score: <b>${score}</b> &nbsp; Samosas: <b>${snacks}</b></p><button id="again">PLAY AGAIN</button><p class="small">Nice run! Try to beat your score.</p>`;document.querySelector('#again').onclick=reset}
+function loop(){
+ requestAnimationFrame(loop);const dt=Math.min(.04,clock?timer.getDelta():0);clock++;
+ if(active){
+   const v=16+Math.min(9,score*.025);
+   rider.position.x+=(lanes[lane]-rider.position.x)*Math.min(1,dt*12);
+   for(const s of scenery){s.position.z+=v*dt;if(s.position.z>25)s.position.z-=110}
+   for(const t of things){t.mesh.position.z+=v*dt;if(!t.hit&&Math.abs(t.mesh.position.z-rider.position.z)<1.6&&Math.abs(t.mesh.position.x-rider.position.x)<1.1){t.hit=true;if(t.type==='snack'){snacks++;score+=10;scene.remove(t.mesh)}else{lives--;scene.remove(t.mesh)}hud();if(lives<=0){finish();break}}}
+   things=things.filter(t=>t.mesh.position.z<16&&!t.hit);
+   if(clock>spawnAt){spawn();spawnAt=clock+Math.max(38,76-Math.floor(score/25))}
+   if(clock%10===0){score++;hud()}
+   // road scroll illusion
+   for(const child of scene.children){if(child.userData.scroll)child.position.z+=v*dt}
+ }
+ renderer.render(scene,camera);
+}
+const timer=new THREE.Clock();loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b18">
+<meta name="description" content="RD Gaming — play Gully Dash 3D, discover gaming videos and join the squad.">
+<title>RD Gaming | Play. Compete. Repeat.</title>
+<style>
+:root{--bg:#080b18;--panel:#11182b;--cyan:#27e9ff;--pink:#ff3dbd;--purple:#8c5bff;--text:#f5f7ff;--muted:#aab5d1}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b1a45 0,transparent 40%),radial-gradient(ellipse at 90% 25%,#102c42 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Arial,sans-serif}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,92%);margin:auto}
+nav{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff16}
+.logo{font-weight:1000;font-size:23px;letter-spacing:1px}.logo span{color:var(--cyan);text-shadow:0 0 15px #27e9ff88}
+nav a{color:var(--muted);margin-left:22px;font-size:14px}nav a:hover{color:var(--cyan)}
+.hero{padding:76px 0 55px;display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center}
+.kicker{color:var(--cyan);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{font-size:clamp(42px,7vw,76px);line-height:.98;margin:15px 0;text-transform:uppercase;font-weight:1000}
+h1 .glow{color:var(--cyan);text-shadow:0 0 25px #27e9ff66}
+.lead{color:var(--muted);font-size:17px;line-height:1.7;max-width:540px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 19px;border-radius:11px;font-weight:900;border:1px solid #27e9ff88;background:linear-gradient(100deg,#27e9ff,#8c5bff);color:#06101b;box-shadow:0 0 24px #27e9ff33}
+.btn.secondary{background:#ffffff08;color:var(--text);border-color:#ffffff2b;box-shadow:none}
+.art{min-height:300px;border:1px solid #27e9ff55;border-radius:28px;background:linear-gradient(145deg,#151d39,#111329);display:grid;place-items:center;position:relative;overflow:hidden;box-shadow:0 0 50px #8c5bff22}
+.art:before,.art:after{content:"";position:absolute;width:260px;height:260px;border:1px solid #27e9ff55;border-radius:50%;box-shadow:0 0 45px #27e9ff22}
+.art:after{width:190px;height:190px;border-color:#ff3dbd66}
+.artEmoji{font-size:clamp(100px,17vw,170px);z-index:1;filter:drop-shadow(0 0 25px #27e9ff88)}
+.tag{position:absolute;bottom:20px;right:20px;color:var(--cyan);font-weight:900;letter-spacing:2px;font-size:12px}
+section{padding:48px 0} .sectionHead{display:flex;align-items:end;justify-content:space-between;gap:15px;margin-bottom:20px}
+h2{font-size:clamp(27px,4vw,40px);margin:0;text-transform:uppercase}
+.sectionHead p{color:var(--muted);margin:0}
+.gameCard{background:linear-gradient(145deg,#141d35,#0d1224);border:1px solid #27e9ff55;border-radius:20px;overflow:hidden;box-shadow:0 0 35px #27e9ff12}
+.gameTop{padding:20px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.gameTop p{color:var(--muted);margin:5px 0 0}
+.gameFrame{width:100%;height:min(76vh,720px);min-height:520px;border:0;display:block;background:#10182b}
+.note{padding:12px 20px;color:var(--muted);font-size:12px;border-top:1px solid #ffffff16}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{padding:22px;border-radius:17px;background:#11182bd9;border:1px solid #ffffff1c}
+.card .emoji{font-size:32px}.card h3{margin:12px 0 6px}.card p{color:var(--muted);line-height:1.6;margin:0}
+.social{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+footer{border-top:1px solid #ffffff18;padding:25px 0;color:var(--muted);font-size:13px;margin-top:35px}
+@media(max-width:760px){nav{height:auto;padding:17px 0;align-items:flex-start;gap:10px;flex-direction:column}nav a{margin:0 15px 0 0}.hero{grid-template-columns:1fr;padding-top:50px}.art{min-height:240px}.cards{grid-template-columns:1fr}.gameFrame{min-height:560px;height:72vh}.sectionHead{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav>
+  <a class="logo" href="#"><span>RD</span> GAMING</a>
+  <div><a href="#game">PLAY GAME</a><a href="#about">ABOUT</a><a href="#community">COMMUNITY</a></div>
+</nav>
+<header class="hero">
+  <div>
+    <div class="kicker">WELCOME TO THE SQUAD</div>
+    <h1>PLAY.<br><span class="glow">COMPETE.</span><br>REPEAT.</h1>
+    <p class="lead">Welcome to RD Gaming — your gaming zone. Jump into Gully Dash 3D, collect samosas, dodge tractors and chase your high score!</p>
+    <div class="actions"><a class="btn" href="#game">▶ PLAY GULLY DASH</a><a class="btn secondary" href="#about">EXPLORE RD GAMING</a></div>
+  </div>
+  <div class="art"><div class="artEmoji">🎮</div><div class="tag">LEVEL UP YOUR GAME</div></div>
+</header>
+<section id="game">
+  <div class="sectionHead"><div><div class="kicker">ARCADE ZONE</div><h2>Gully Dash 3D</h2></div><p>Play right here — no app install needed.</p></div>
+  <div class="gameCard">
+    <div class="gameTop"><div><strong>🥟 SAMOSA RUN</strong><p>Collect snacks • Avoid tractors • Beat your best</p></div><a class="btn" href="gully-dash-3d.html" target="_blank" rel="noopener">OPEN FULL SCREEN ↗</a></div>
+    <iframe class="gameFrame" src="gully-dash-3d.html" title="Gully Dash 3D playable game" loading="lazy" allow="fullscreen"></iframe>
+    <div class="note">Game uses an online 3D graphics library, so an internet connection is required to play.</div>
+  </div>
+</section>
+<section id="about">
+  <div class="sectionHead"><div><div class="kicker">WHO WE ARE</div><h2>RD Gaming</h2></div></div>
+  <div class="cards">
+    <article class="card"><div class="emoji">🎯</div><h3>Gaming Zone</h3><p>Fun browser games and gaming updates in one place.</p></article>
+    <article class="card"><div class="emoji">🥟</div><h3>Original Game</h3><p>Gully Dash is our village-road arcade adventure. Keep playing and improve your score.</p></article>
+    <article class="card"><div class="emoji">⚡</div><h3>Creator Hub</h3><p>A home for RD Gaming videos, highlights and future game releases.</p></article>
+  </div>
+</section>
+<section id="community">
+  <div class="kicker">JOIN THE COMMUNITY</div><h2>Stay Connected</h2>
+  <p class="lead">Add your real YouTube and Instagram profile links here when you're ready.</p>
+  <div class="social"><a class="btn secondary" href="#community">▶ YouTube — add channel link</a><a class="btn secondary" href="#community">◎ Instagram — add profile link</a></div>
+</section>
+<footer>© <span id="year"></span> RD Gaming. Made for fun. All game names and artwork on this page are part of this demo project.</footer>
+</div>
+<script>document.getElementById('year').textContent=new Date().getFullYear();</script>
+</body>
+</html>
