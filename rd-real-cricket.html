@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RD Real Cricket</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#081321;color:white;font-family:Arial;text-align:center}
+header{padding:15px;background:#102c48}
+h1{color:#35e6a1;margin:5px}
+#scoreboard{display:flex;justify-content:space-around;padding:12px;background:#17344c}
+.stat{font-size:13px;color:#bcd0df}
+.stat b{display:block;font-size:25px;color:#35e6a1}
+#ground{width:100%;height:390px;display:block;background:#76bce0}
+#commentary{padding:13px;min-height:48px;font-weight:bold;color:#ffdc62;font-size:17px}
+button{border:0;border-radius:13px;padding:16px 22px;margin:6px;font-size:16px;font-weight:bold;background:#35e6a1;color:#092033}
+#hit{background:#ffc83d}
+#bowl{background:#54a8ff}
+button:disabled{opacity:.4}
+small{color:#afc4d8}
+</style>
+</head>
+<body>
+<header>
+<h1>🏏 RD REAL CRICKET</h1>
+<small>HINDI VOICE COMMENTARY</small>
+</header>
+
+<div id="scoreboard">
+<div class="stat">SCORE<b id="runs">0</b></div>
+<div class="stat">WICKET<b id="wickets">0</b></div>
+<div class="stat">OVERS<b id="overs">0.0</b></div>
+<div class="stat">TARGET<b>30</b></div>
+</div>
+
+<canvas id="ground"></canvas>
+<div id="commentary">मैच शुरू करने के लिए START दबाएं!</div>
+
+<div>
+<button onclick="startGame()" id="start">▶ START MATCH</button>
+<button onclick="bowlBall()" id="bowl" disabled>🎯 BOWL</button>
+<button onclick="hitBall()" id="hit" disabled>🏏 HIT SHOT</button>
+<button onclick="resetGame()">↻ RESTART</button>
+</div>
+<p><small>12 गेंदों में 30 रन बनाकर मैच जीतें!</small></p>
+
+<script>
+const canvas=document.getElementById("ground");
+const ctx=canvas.getContext("2d");
+let W=0,H=390;
+
+function resize(){
+ const d=Math.min(devicePixelRatio||1,2);
+ W=canvas.clientWidth;
+ canvas.width=W*d;
+ canvas.height=H*d;
+ ctx.setTransform(d,0,0,d,0,0);
+}
+resize();
+window.addEventListener("resize",resize);
+
+let runs=0,wickets=0,balls=0;
+let playing=false,delivery=false;
+let progress=0,ballX=0,ballY=0;
+let shotText="",shotTimer=0;
+let batAngle=0;
+let commentaryEnabled=true;
+
+const $=id=>document.getElementById(id);
+
+function say(text){
+ $("commentary").textContent=text;
+ if(commentaryEnabled && "speechSynthesis" in window){
+  speechSynthesis.cancel();
+  const voice=new SpeechSynthesisUtterance(text);
+  voice.lang="hi-IN";
+  voice.rate=1;
+  voice.pitch=1;
+  speechSynthesis.speak(voice);
+ }
+}
+
+function update(){
+ $("runs").textContent=runs;
+ $("wickets").textContent=wickets;
+ $("overs").textContent=Math.floor(balls/6)+"."+(balls%6);
+}
+
+function startGame(){
+ resetGame(false);
+ playing=true;
+ $("start").disabled=true;
+ $("bowl").disabled=false;
+ say("मैच शुरू हो चुका है! अब बल्लेबाजी का समय है।");
+}
+
+function bowlBall(){
+ if(!playing||delivery)return;
+ if(balls>=12||wickets>=3){finish();return}
+ delivery=true;
+ progress=0;
+ ballX=W/2;
+ ballY=100;
+ $("bowl").disabled=true;
+ $("hit").disabled=false;
+ say("गेंदबाज तैयार है! गेंद आ रही है!");
+}
+
+function hitBall(){
+ if(!playing||!delivery)return;
+ delivery=false;
+ $("hit").disabled=true;
+ $("bowl").disabled=false;
+ balls++;
+ batAngle=1.3;
+ let result;
+ if(progress>.72 && progress<.94){
+  result=[4,6,6,4,2,1][Math.floor(Math.random()*6)];
+ }else if(progress>.50 && progress<=.72){
+  result=[1,2,3,4][Math.floor(Math.random()*4)];
+ }else{
+  result=Math.random()<.6?0:1;
+ }
+ if(result===0){
+  wickets++;
+  shotText="OUT!";
+  say("ओह! विकेट गिर गई! गेंदबाज ने शानदार गेंद डाली!");
+ }else{
+  runs+=result;
+  shotText=result===6?"SIX!":result===4?"FOUR!":result+" RUN";
+  if(result===6)say("क्या शानदार छक्का! गेंद स्टेडियम के बाहर!");
+  else if(result===4)say("बेहतरीन शॉट! गेंद सीमा रेखा के पार, चौका!");
+  else say(result+" रन मिल गए! शानदार बल्लेबाजी!");
+ }
+ shotTimer=90;
+ update();
+ if(balls>=12||wickets>=3||runs>=30){
+  setTimeout(finish,1200);
+ }
+}
+
+function finish(){
+ playing=false;
+ delivery=false;
+ $("hit").disabled=true;
+ $("bowl").disabled=true;
+ $("start").disabled=false;
+ if(runs>=30){
+  say("शानदार जीत! आपने मैच जीत लिया!");
+ }else{
+  say("मैच समाप्त! आपका स्कोर "+runs+" रन और "+wickets+" विकेट है।");
+ }
+}
+
+function resetGame(show=true){
+ runs=0;wickets=0;balls=0;
+ playing=false;delivery=false;
+ progress=0;shotText="";shotTimer=0;
+ $("start").disabled=false;
+ $("bowl").disabled=true;
+ $("hit").disabled=true;
+ update();
+ if(show)say("नया मैच शुरू करने के लिए START दबाएं!");
+}
+
+function player(x,y,color){
+ ctx.fillStyle=color;
+ ctx.fillRect(x-10,y-34,20,34);
+ ctx.fillStyle="#dba477";
+ ctx.beginPath();ctx.arc(x,y-43,9,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#222";
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(x-5,y);ctx.lineTo(x-9,y+19);
+ ctx.moveTo(x+5,y);ctx.lineTo(x+9,y+19);
+ ctx.stroke();
+ ctx.strokeStyle="#dba477";
+ ctx.lineWidth=5;
+ ctx.beginPath();
+ ctx.moveTo(x-9,y-28);ctx.lineTo(x-20,y-10);
+ ctx.moveTo(x+9,y-28);ctx.lineTo(x+18,y-10);
+ ctx.stroke();
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+
+// Sky
+let sky=ctx.createLinearGradient(0,0,0,H);
+sky.addColorStop(0,"#55a9dc");
+sky.addColorStop(1,"#c8e9f5");
+ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+// Crowd
+ctx.fillStyle="#263e59";
+ctx.fillRect(0,105,W,65);
+for(let i=0;i<150;i++){
+ let x=(i*47)%W;
+ let y=110+(i%5)*10;
+ ctx.fillStyle=["#edcb48","#e95d5d","#eee","#4ca5dc"][i%4];
+ ctx.fillRect(x,y,5,7);
+}
+
+// Ground
+ctx.fillStyle="#278448";
+ctx.fillRect(0,170,W,H-170);
+ctx.strokeStyle="#d7f1d7";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.ellipse(W/2,365,W*.46,60,0,Math.PI,Math.PI*2);
+ctx.stroke();
+
+// Pitch
+ctx.fillStyle="#c5a477";
+ctx.beginPath();
+ctx.moveTo(W*.42,180);
+ctx.lineTo(W*.58,180);
+ctx.lineTo(W*.68,H);
+ctx.lineTo(W*.32,H);
+ctx.fill();
+
+// Pitch lines
+ctx.strokeStyle="white";
+ctx.lineWidth=2;
+ctx.beginPath();
+ctx.moveTo(W*.39,215);ctx.lineTo(W*.61,215);
+ctx.moveTo(W*.32,360);ctx.lineTo(W*.68,360);
+ctx.stroke();
+
+// Stumps
+function stumps(x,y){
+ ctx.fillStyle="#fff";
+ for(let i=-1;i<=1;i++)ctx.fillRect(x+i*7,y,3,28);
+}
+stumps(W/2,222);
+stumps(W/2,340);
+
+// Bowler and batsman
+player(W/2,195,"#e33d46");
+player(W/2,330,"#1749a0");
+
+// Bat
+ctx.save();
+ctx.translate(W/2+16,315);
+ctx.rotate(-.5+batAngle);
+ctx.fillStyle="#e5b66c";
+ctx.fillRect(-5,-42,10,75);
+ctx.restore();
+if(batAngle>0)batAngle*=.82;
+
+// Ball
+if(delivery){
+ ballX=W/2;
+ ballY=100+progress*215;
+ ctx.fillStyle="#d92d36";
+ ctx.beginPath();
+ ctx.arc(ballX,ballY,7,0,Math.PI*2);
+ ctx.fill();
+ ctx.strokeStyle="white";
+ ctx.lineWidth=1;
+ ctx.stroke();
+}
+
+// Result
+if(shotTimer>0){
+ ctx.fillStyle="#ffdf52";
+ ctx.font="bold 35px Arial";
+ ctx.textAlign="center";
+ ctx.fillText(shotText,W/2,70);
+ shotTimer--;
+}
+}
+
+function loop(){
+ if(delivery){
+  progress+=.012;
+  if(progress>=1){
+   delivery=false;
+   balls++;wickets++;
+   $("hit").disabled=true;
+   $("bowl").disabled=false;
+   update();
+   say("बल्लेबाज चूक गया! विकेट गिर गई!");
+   if(balls>=12||wickets>=3)setTimeout(finish,1000);
+  }
+ }
+ draw();
+ requestAnimationFrame(loop);
+}
+update();
+loop();
+</script>
+</body>
+</html>
