@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RD Cricket Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial;text-align:center}
+header{padding:22px;background:#172b46}
+h1{color:#35e6a1;margin:5px}
+.game{max-width:430px;margin:22px auto;padding:18px}
+.score{background:#203650;padding:18px;border-radius:15px}
+#runs{font-size:48px;color:#35e6a1;font-weight:bold}
+.pitch{height:190px;background:linear-gradient(#25884b,#176638);border-radius:16px;margin:18px 0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ball{font-size:55px}
+button{border:0;border-radius:12px;padding:15px 22px;margin:7px;background:#35e6a1;color:#102033;font-size:17px;font-weight:bold}
+button:disabled{opacity:.4}
+.info{color:#c4d4e7}
+</style>
+</head>
+<body>
+<header>
+<h1>🏏 RD CRICKET CHALLENGE</h1>
+<p>Play • Hit • Win</p>
+</header>
+<div class="game">
+<div class="score">
+<div id="runs">0 / 0</div>
+<p>Overs: <span id="overs">0.0</span> / 2</p>
+<p id="message">Start your match!</p>
+</div>
+<div class="pitch">
+<div class="ball">🏏 🏐</div>
+<h2 id="pitchText">Ready to Play?</h2>
+</div>
+<button id="start" onclick="startGame()">▶ Start Match</button>
+<button id="hit" onclick="hitBall()" disabled>🏏 HIT THE BALL</button>
+<button onclick="resetGame()">🔄 Restart</button>
+<p class="info">12 balls • 2 Overs • Make the highest score!</p>
+</div>
+<script>
+let score=0,wickets=0,balls=0,playing=false;
+function update(){
+ document.getElementById("runs").textContent=score+" / "+wickets;
+ document.getElementById("overs").textContent=Math.floor(balls/6)+"."+(balls%6);
+}
+function startGame(){
+ score=0;wickets=0;balls=0;playing=true;
+ document.getElementById("hit").disabled=false;
+ document.getElementById("start").disabled=true;
+ document.getElementById("message").textContent="Match started! Hit the ball!";
+ document.getElementById("pitchText").textContent="Ball aa rahi hai!";
+ update();
+}
+function hitBall(){
+ if(!playing)return;
+ let result=Math.floor(Math.random()*7);
+ balls++;
+ if(result===0){
+  wickets++;
+  document.getElementById("message").textContent="OUT! Wicket gir gayi!";
+ }else{
+  score+=result;
+  document.getElementById("message").textContent=result===6?"SIX! 🚀":result===4?"FOUR! 🔥":result+" Run(s)!";
+ }
+ document.getElementById("pitchText").textContent=result===0?"😵 OUT!":"🎉 "+result+" RUNS!";
+ update();
+ if(balls>=12||wickets>=3){
+  playing=false;
+  document.getElementById("hit").disabled=true;
+  document.getElementById("start").disabled=false;
+  document.getElementById("message").textContent="Match Over! Final Score: "+score+"/"+wickets;
+  document.getElementById("pitchText").textContent="🏆 INNINGS COMPLETE!";
+ }
+}
+function resetGame(){
+ playing=false;score=0;wickets=0;balls=0;
+ document.getElementById("hit").disabled=true;
+ document.getElementById("start").disabled=false;
+ document.getElementById("message").textContent="Start your match!";
+ document.getElementById("pitchText").textContent="Ready to Play?";
+ update();
+}
+update();
+</script>
+</body>
+</html>
