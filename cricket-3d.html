@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RD Gaming 3D Cricket</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071321;color:white;font-family:Arial;text-align:center}
+header{padding:15px;background:#102b48;color:#35f0ad}
+h1{margin:5px;font-size:25px}
+.score{display:flex;justify-content:space-around;background:#132b40;padding:13px}
+.score div{font-size:20px;font-weight:bold}
+small{display:block;color:#a8bfd0;font-size:12px}
+#stadium{position:relative;overflow:hidden;height:390px;background:linear-gradient(#53a7d5 0 35%,#247e45 35% 100%)}
+#stands{position:absolute;top:35%;height:45px;width:100%;background:repeating-linear-gradient(90deg,#e9c34c 0 12px,#c33d49 12px 24px,#315d9c 24px 36px)}
+#field{position:absolute;bottom:-100px;left:-25%;width:150%;height:330px;border-radius:50% 50% 0 0;background:repeating-linear-gradient(90deg,#278b45 0 55px,#247f40 55px 110px)}
+#pitch{position:absolute;bottom:20px;left:33%;width:34%;height:180px;background:#c5a46c;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+#bowler{position:absolute;top:105px;left:47%;font-size:45px}
+#batsman{position:absolute;bottom:65px;left:47%;font-size:58px}
+#ball{position:absolute;top:150px;left:48%;font-size:25px;transition:top .15s,left .15s}
+#message{position:absolute;top:8px;left:0;width:100%;font-size:24px;font-weight:bold;text-shadow:1px 2px 3px black}
+#controls{padding:15px}
+button{border:0;border-radius:14px;padding:16px 24px;margin:7px;background:#35e6a1;color:#092033;font-weight:bold;font-size:17px}
+button:disabled{opacity:.4}
+#hit{background:#ffcc42}
+#reset{background:#e5edf5}
+</style>
+</head>
+<body>
+<header>
+<h1>🏏 RD GAMING 3D CRICKET</h1>
+<small>TIME YOUR SHOT • HIT BIG • WIN</small>
+</header>
+<div class="score">
+<div><small>SCORE</small><span id="score">0</span></div>
+<div><small>WICKETS</small><span id="wickets">0</span></div>
+<div><small>OVERS</small><span id="overs">0.0</span></div>
+<div><small>TARGET</small><span>30</span></div>
+</div>
+<div id="stadium">
+<div id="message">READY TO PLAY!</div>
+<div id="stands"></div>
+<div id="field"></div>
+<div id="pitch"></div>
+<div id="bowler">🏃</div>
+<div id="batsman">🏏</div>
+<div id="ball">⚾</div>
+</div>
+<div id="controls">
+<p id="status">Start match and time your shot!</p>
+<button id="start" onclick="start()">▶ START MATCH</button>
+<button id="hit" onclick="hit()" disabled>🏏 HIT SHOT</button>
+<button id="reset" onclick="reset()">↻ RESTART</button>
+<p><small>10 BALL MATCH • HIT AT THE RIGHT TIME!</small></p>
+</div>
+<script>
+let score=0,wickets=0,balls=0,playing=false,delivery=false,ballTimer=null,ballX=48,ballY=150;
+const $=id=>document.getElementById(id);
+function update(){
+ $('score').textContent=score;
+ $('wickets').textContent=wickets;
+ $('overs').textContent=Math.floor(balls/6)+'.'+(balls%6);
+}
+function message(t){$('message').textContent=t;}
+function start(){
+ reset(false);
+ playing=true;
+ $('start').disabled=true;
+ $('hit').disabled=false;
+ $('status').textContent='Bowler is ready. Watch the ball!';
+ bowl();
+}
+function bowl(){
+ if(!playing)return;
+ delivery=true;
+ ballX=48;ballY=150;
+ $('ball').style.display='block';
+ $('ball').style.left=ballX+'%';
+ $('ball').style.top=ballY+'px';
+ message('BALL COMING!');
+ let steps=0;
+ clearInterval(ballTimer);
+ ballTimer=setInterval(()=>{
+  steps++;
+  ballY+=13;ballX+=0.1;
+  $('ball').style.top=ballY+'px';
+  if(steps>=12){
+   clearInterval(ballTimer);
+   if(delivery){
+    delivery=false;balls++;wickets++;
+    message('BOWLED! OUT!');
+    $('status').textContent='Missed the shot!';
+    update();check();
+   }
+  }
+ },85);
+}
+function hit(){
+ if(!playing||!delivery)return;
+ clearInterval(ballTimer);
+ delivery=false;
+ let timing=ballY;
+ let result;
+ if(timing>245&&timing<285){
+  result=[4,6,6,2,4,1][Math.floor(Math.random()*6)];
+ }else if(timing>205&&timing<=245){
+  result=[1,2,3,4][Math.floor(Math.random()*4)];
+ }else{
+  result=Math.random()<.5?0:1;
+ }
+ balls++;
+ if(result===0){
+  wickets++;
+  message('OUT! 😵');
+  $('status').textContent='Wicket! Try again.';
+ }else{
+  score+=result;
+  message(result===6?'SIX! 🚀':result===4?'FOUR! 🔥':result+' RUNS!');
+  $('status').textContent='Great shot! '+result+' run(s).';
+ }
+ $('ball').style.display='none';
+ update();check();
+}
+function check(){
+ if(balls>=10||wickets>=3||score>=30){
+  playing=false;
+  $('hit').disabled=true;
+  $('start').disabled=false;
+  message(score>=30?'🏆 YOU WIN!':'MATCH OVER!');
+  $('status').textContent='Final Score: '+score+' / '+wickets;
+ }else{
+  setTimeout(bowl,850);
+ }
+}
+function reset(show=true){
+ clearInterval(ballTimer);
+ score=0;wickets=0;balls=0;playing=false;delivery=false;
+ $('ball').style.display='none';
+ $('start').disabled=false;
+ $('hit').disabled=true;
+ $('status').textContent='Start match and time your shot!';
+ if(show)message('READY TO PLAY!');
+ update();
+}
+update();
+</script>
+</body>
+</html>
